@@ -1,0 +1,32 @@
+pub struct Offset (usize);
+
+pub struct Source<'a> {
+    pub src: &'a [u8],
+    pub file_name: String,
+    line_starts: Vec<usize>,
+}
+
+impl<'a> Source<'a> {
+    pub fn new(src: &'a [u8], file_name: String) -> Self {
+        let mut line_starts = vec![0];
+        line_starts.extend(
+            src.iter()
+                .enumerate()
+                .filter_map(|(i, &byte)| (byte == b'\n').then_some(i + 1)),
+        );
+
+        Self { src, file_name, line_starts }
+    }
+
+    pub fn line_col(&self, offset: &Offset) -> (usize, usize) {
+        let offset = offset.0.min(self.src.len());
+        let line_index = self.line_starts.partition_point(|&start| start <= offset) - 1;
+        let line_start = self.line_starts[line_index];
+        let column = String::from_utf8_lossy(&self.src[line_start..offset])
+            .chars()
+            .count()
+            + 1;
+
+        (line_index + 1, column)
+    }
+}
