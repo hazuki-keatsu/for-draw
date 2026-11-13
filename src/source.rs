@@ -1,13 +1,13 @@
-pub struct Offset (usize);
+pub struct Offset (pub usize);
 
-pub struct Source<'a> {
-    pub src: &'a [u8],
+pub struct Source {
+    pub src: Vec<u8>,
     pub file_name: String,
     line_starts: Vec<usize>,
 }
 
-impl<'a> Source<'a> {
-    pub fn new(src: &'a [u8], file_name: String) -> Self {
+impl Source {
+    pub fn new(src: Vec<u8>, file_name: String) -> Self {
         let mut line_starts = vec![0];
         line_starts.extend(
             src.iter()
