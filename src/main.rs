@@ -35,4 +35,15 @@ fn main() {
     if diagnostics.has_error() {
         std::process::exit(1);
     }
+
+    diagnostics.clear();
+
+    let _program = parser::parser(&tokens, &mut diagnostics);
+
+    for diagnostic in &diagnostics {
+        eprintln!("{}", diagnostic.display(&source));
+    }
+    if diagnostics.has_error() {
+        std::process::exit(2);
+    }
 }

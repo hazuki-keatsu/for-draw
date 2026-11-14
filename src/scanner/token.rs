@@ -74,7 +74,7 @@ pub enum ConfigKey {
 }
 
 pub struct SpannedToken {
-    pub(super) tok: Token,
-    pub(super) start: Offset,
-    pub(super) end: Offset,
+    pub tok: Token,
+    pub start: Offset,
+    pub end: Offset,
 }

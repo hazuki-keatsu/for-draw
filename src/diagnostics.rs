@@ -67,6 +67,10 @@ impl DiagnosticBag {
             .iter()
             .any(|diagnostic| matches!(&diagnostic.level, DiagnosticLevel::Error))
     }
+
+    pub fn clear(&mut self) {
+        self.diagnostics.clear();
+    }
 }
 
 impl Diagnostic {
