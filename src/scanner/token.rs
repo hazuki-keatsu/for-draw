@@ -60,7 +60,7 @@ pub enum Token {
     /// Config Key
     ConfigKey(ConfigKey),
     /// Config String
-    String(String),
+    ConfigString(String),
 }
 
 #[derive(PartialEq, Eq, Debug)]
@@ -71,11 +71,10 @@ pub enum ConfigKey {
     Stroke,
     Background,
     Accuracy,
-    Unknown(String),
 }
 
 pub struct SpannedToken {
-    tok: Token,
-    start: Offset,
-    end: Offset,
+    pub(super) tok: Token,
+    pub(super) start: Offset,
+    pub(super) end: Offset,
 }

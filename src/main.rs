@@ -26,4 +26,13 @@ fn main() {
             std::process::exit(1);
         }
     };
+    let mut diagnostics = diagnostics::DiagnosticBag::new();
+    let tokens = scanner::scan(&source, &mut diagnostics);
+
+    for diagnostic in &diagnostics {
+        eprintln!("{}", diagnostic.display(&source));
+    }
+    if diagnostics.has_error() {
+        std::process::exit(1);
+    }
 }

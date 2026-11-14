@@ -1,9 +1,4 @@
 use crate::source::{Offset, Source};
-use std::{cell::RefCell, rc::Rc};
-
-thread_local! {
-    static BAG: Rc<RefCell<DiagnosticBag>> = Rc::new(RefCell::new(DiagnosticBag::new()));
-}
 
 pub struct DiagnosticBag {
     diagnostics: Vec<Diagnostic>,
@@ -30,6 +25,7 @@ pub enum Module {
 pub enum DiagnosticLevel {
     Error,
     Warning,
+    // Internal
 }
 
 impl IntoIterator for DiagnosticBag {
@@ -51,14 +47,10 @@ impl<'a> IntoIterator for &'a DiagnosticBag {
 }
 
 impl DiagnosticBag {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             diagnostics: vec![],
         }
-    }
-
-    pub fn get() -> Rc<RefCell<DiagnosticBag>> {
-        BAG.with(Rc::clone)
     }
 
     pub fn add(&mut self, offset: Offset, module: Module, level: DiagnosticLevel, message: String) {
@@ -69,14 +61,20 @@ impl DiagnosticBag {
             message,
         });
     }
+
+    pub fn has_error(&self) -> bool {
+        self.diagnostics
+            .iter()
+            .any(|diagnostic| matches!(&diagnostic.level, DiagnosticLevel::Error))
+    }
 }
 
 impl Diagnostic {
     pub fn display(&self, source: &Source) -> String {
         let pos = source.line_col(&self.offset);
         format!(
-            "{}:{}:{} [{:?}] <{:?}> {}",
-            source.file_name, pos.0, pos.1, self.level, self.module, self.message
+            "[{:?}] <{:?}> {}:{}:{} {}",
+            self.level, self.module, source.file_name, pos.0, pos.1, self.message
         )
     }
 }
