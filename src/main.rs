@@ -12,7 +12,8 @@ use std::path::PathBuf;
 use crate::file_access::write_file;
 
 #[derive(Parser)]
-#[command(version, about = "The compiler for a function drawing language")]
+#[command(name = "For-Draw")]
+#[command(version, about = "The compiler for For-Draw language")]
 struct Args {
     /// The path of source file
     source: PathBuf,
