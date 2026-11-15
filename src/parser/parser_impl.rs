@@ -65,9 +65,10 @@ impl<'t, 'd> Parser<'t, 'd> {
 
     // Error handle
     fn report_error(&mut self, message: impl Into<String>) {
-        let start: Offset = Offset(self.current().start.0);
-        let end: Offset = Offset(self.current().end.0);
+        self.report_error_at(self.current().start, self.current().end, message);
+    }
 
+    fn report_error_at(&mut self, start: Offset, end: Offset, message: impl Into<String>) {
         self.diagnostics.add(
             (start, end),
             Module::Parser,
@@ -103,7 +104,8 @@ impl<'t, 'd> Parser<'t, 'd> {
                 continue;
             };
 
-            if !self.expect(&Token::Semicolon, "Expected ';' after statement") {
+            if !self.consume(&Token::Semicolon) {
+                self.report_error_at(statement.end, statement.end, "Expected ';' after statement");
                 self.synchronize_statement();
                 continue;
             }
