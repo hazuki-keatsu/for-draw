@@ -81,6 +81,9 @@ fn main() {
 
     match write_file(&args.output, output) {
         Ok(()) => println!("Success to compile!"),
-        Err(e) => println!("[Internal] <Driver> Fail to write in output file: {e}"),
+        Err(e) => {
+            println!("[Internal] <Driver> Fail to write in output file: {e}");
+            std::process::exit(5)
+        }
     }
 }
