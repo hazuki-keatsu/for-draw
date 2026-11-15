@@ -1,6 +1,6 @@
 use crate::{diagnostics::DiagnosticBag, scanner::token::SpannedToken, parser::parser_impl::Parser};
 
-mod ast;
+pub mod ast;
 mod parser_impl;
 
 pub fn parser(tokens: &[SpannedToken], diagnostics: &mut DiagnosticBag) -> ast::Program {

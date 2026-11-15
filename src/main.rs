@@ -38,7 +38,7 @@ fn main() {
 
     diagnostics.clear();
 
-    let _program = parser::parser(&tokens, &mut diagnostics);
+    let program = parser::parser(&tokens, &mut diagnostics);
 
     for diagnostic in &diagnostics {
         eprintln!("{}", diagnostic.display(&source));
@@ -46,4 +46,17 @@ fn main() {
     if diagnostics.has_error() {
         std::process::exit(2);
     }
+
+    diagnostics.clear();
+
+    let _analyzed_program = sema::analyze(program, &mut diagnostics);
+
+    for diagnostic in &diagnostics {
+        eprintln!("{}", diagnostic.display(&source));
+    }
+    if diagnostics.has_error() {
+        std::process::exit(3);
+    }
+
+    diagnostics.clear();
 }
