@@ -17,8 +17,8 @@ pub enum Module {
     Scanner,
     Parser,
     Semantic,
-    IR,
     Interpreter,
+    // Driver
 }
 
 #[derive(Debug)]

@@ -1,3 +1,4 @@
+#[derive(Clone, Copy)]
 pub struct Offset(pub usize);
 
 pub struct Source {

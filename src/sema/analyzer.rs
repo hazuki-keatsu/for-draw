@@ -4,6 +4,9 @@ use crate::{
         BinaryOp, ConfigValue, Expression, ExpressionKind, Function, Program, Statement,
         StatementKind, UnaryOp,
     },
+    sema::ir::{
+        CheckedConfigValue, CheckedNumber, CheckedProgram, CheckedStatement, CheckedStatementKind,
+    },
     source::Offset,
 };
 
@@ -33,8 +36,8 @@ pub struct SemanticError {
     pub end: Offset,
 }
 
-pub fn analyze_program(program: Program, diagnostics: &mut DiagnosticBag) -> Program {
-    let mut stmts = Vec::<Statement>::with_capacity(program.statements.len());
+pub fn analyze_program(program: Program, diagnostics: &mut DiagnosticBag) -> CheckedProgram {
+    let mut stmts = Vec::<CheckedStatement>::with_capacity(program.statements.len());
 
     for statement in program.statements {
         match analyze_statement(statement) {
@@ -51,7 +54,7 @@ pub fn analyze_program(program: Program, diagnostics: &mut DiagnosticBag) -> Pro
         }
     }
 
-    Program { statements: stmts }
+    CheckedProgram { statements: stmts }
 }
 
 fn semantic_error_message(kind: &SemanticErrorKind) -> String {
@@ -72,26 +75,36 @@ fn semantic_error_message(kind: &SemanticErrorKind) -> String {
     }
 }
 
-pub fn analyze_statement(stmt: Statement) -> Result<Statement, SemanticError> {
+pub fn analyze_statement(stmt: Statement) -> Result<CheckedStatement, SemanticError> {
     let start = stmt.start;
     let end = stmt.end;
 
     match stmt.kind {
-        StatementKind::Origin { x, y } | StatementKind::Scale { x, y } => {
-            let x = analyze_expression(x, true)?;
-            let y = analyze_expression(y, true)?;
+        StatementKind::Origin { x, y } => {
+            let x = analyze_expression(x, true)?.into_constant();
+            let y = analyze_expression(y, true)?.into_constant();
 
-            Ok(Statement {
-                kind: StatementKind::Origin { x, y },
+            Ok(CheckedStatement {
+                kind: CheckedStatementKind::Origin { x, y },
+                start,
+                end,
+            })
+        }
+        StatementKind::Scale { x, y } => {
+            let x = analyze_expression(x, true)?.into_constant();
+            let y = analyze_expression(y, true)?.into_constant();
+
+            Ok(CheckedStatement {
+                kind: CheckedStatementKind::Scale { x, y },
                 start,
                 end,
             })
         }
         StatementKind::Rot { angle } => {
-            let angle = analyze_expression(angle, true)?;
+            let angle = analyze_expression(angle, true)?.into_constant();
 
-            Ok(Statement {
-                kind: StatementKind::Rot { angle },
+            Ok(CheckedStatement {
+                kind: CheckedStatementKind::Rot { angle },
                 start,
                 end,
             })
@@ -103,14 +116,14 @@ pub fn analyze_statement(stmt: Statement) -> Result<Statement, SemanticError> {
             x,
             y,
         } => {
-            let from = analyze_expression(from, true)?;
-            let to = analyze_expression(to, true)?;
-            let step_constant = analyze_expression_with_folded_expression(step, true)?;
+            let from = analyze_expression(from, true)?.into_constant();
+            let to = analyze_expression(to, true)?.into_constant();
+            let step = analyze_expression(step, true)?;
 
-            match step_constant.constant() {
+            match step.constant() {
                 Some(n) => {
                     if n == 0.0 {
-                        let (start, end) = step_constant.span();
+                        let (start, end) = step.span();
                         return Err(SemanticError {
                             kind: SemanticErrorKind::ZeroLoopStep,
                             start,
@@ -120,16 +133,15 @@ pub fn analyze_statement(stmt: Statement) -> Result<Statement, SemanticError> {
                 }
                 None => unreachable!(),
             }
-            let step = step_constant.into_expression();
 
-            let x = analyze_expression(x, false)?;
-            let y = analyze_expression(y, false)?;
+            let x = analyze_expression(x, false)?.into_expression();
+            let y = analyze_expression(y, false)?.into_expression();
 
-            Ok(Statement {
-                kind: StatementKind::For {
+            Ok(CheckedStatement {
+                kind: CheckedStatementKind::For {
                     from,
                     to,
-                    step,
+                    step: step.into_constant(),
                     x,
                     y,
                 },
@@ -139,8 +151,8 @@ pub fn analyze_statement(stmt: Statement) -> Result<Statement, SemanticError> {
         }
         StatementKind::Config { key, value } => {
             let value = analyze_config_value(value)?;
-            Ok(Statement {
-                kind: StatementKind::Config { key, value },
+            Ok(CheckedStatement {
+                kind: CheckedStatementKind::Config { key, value },
                 start,
                 end,
             })
@@ -182,17 +194,18 @@ impl FoldedExpression {
             Self::Dynamic(expression) => (Offset(expression.start.0), Offset(expression.end.0)),
         }
     }
+
+    fn into_constant(&self) -> f64 {
+        match self {
+            Self::Constant { value, .. } => value.clone(),
+            Self::Dynamic(_) => {
+                unreachable!("[Internal] <Semantic> constant_required expression must be constant")
+            }
+        }
+    }
 }
 
 pub fn analyze_expression(
-    exp: Expression,
-    constant_required: bool,
-) -> Result<Expression, SemanticError> {
-    let folded = analyze_expression_with_folded_expression(exp, constant_required)?;
-    Ok(folded.into_expression())
-}
-
-pub fn analyze_expression_with_folded_expression(
     exp: Expression,
     constant_required: bool,
 ) -> Result<FoldedExpression, SemanticError> {
@@ -389,22 +402,37 @@ pub fn fold_expression(exp: Expression) -> Result<FoldedExpression, EvaluationEr
     }
 }
 
-fn analyze_config_value(value: ConfigValue) -> Result<ConfigValue, SemanticError> {
+fn analyze_config_value(value: ConfigValue) -> Result<CheckedConfigValue, SemanticError> {
     match value {
         ConfigValue::Expression(expression) => {
             let expression = analyze_expression(expression, true)?;
 
-            Ok(ConfigValue::Expression(expression))
+            Ok(CheckedConfigValue::Constant(CheckedNumber {
+                value: expression.into_constant(),
+                start: expression.span().0,
+                end: expression.span().1,
+            }))
         }
 
-        ConfigValue::String(value) => Ok(ConfigValue::String(value)),
+        ConfigValue::String(value) => Ok(CheckedConfigValue::String(value)),
 
         ConfigValue::Tuple2(first, second) => {
             let first = analyze_expression(first, true)?;
 
             let second = analyze_expression(second, true)?;
 
-            Ok(ConfigValue::Tuple2(first, second))
+            Ok(CheckedConfigValue::Tuple2(
+                CheckedNumber {
+                    value: first.into_constant(),
+                    start: first.span().0,
+                    end: first.span().1,
+                },
+                CheckedNumber {
+                    value: second.into_constant(),
+                    start: second.span().0,
+                    end: second.span().1,
+                },
+            ))
         }
 
         ConfigValue::Tuple4(first, second, third, fourth) => {
@@ -416,7 +444,28 @@ fn analyze_config_value(value: ConfigValue) -> Result<ConfigValue, SemanticError
 
             let fourth = analyze_expression(fourth, true)?;
 
-            Ok(ConfigValue::Tuple4(first, second, third, fourth))
+            Ok(CheckedConfigValue::Tuple4(
+                CheckedNumber {
+                    value: first.into_constant(),
+                    start: first.span().0,
+                    end: first.span().1,
+                },
+                CheckedNumber {
+                    value: second.into_constant(),
+                    start: second.span().0,
+                    end: second.span().1,
+                },
+                CheckedNumber {
+                    value: third.into_constant(),
+                    start: third.span().0,
+                    end: third.span().1,
+                },
+                CheckedNumber {
+                    value: fourth.into_constant(),
+                    start: fourth.span().0,
+                    end: fourth.span().1,
+                },
+            ))
         }
     }
 }
