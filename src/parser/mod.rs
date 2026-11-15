@@ -1,4 +1,6 @@
-use crate::{diagnostics::DiagnosticBag, scanner::token::SpannedToken, parser::parser_impl::Parser};
+use crate::{
+    diagnostics::DiagnosticBag, parser::parser_impl::Parser, scanner::token::SpannedToken,
+};
 
 pub mod ast;
 mod parser_impl;

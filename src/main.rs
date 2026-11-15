@@ -1,9 +1,9 @@
-mod scanner;
-mod parser;
-mod ir;
-mod interpreter;
-mod file_loader;
 mod diagnostics;
+mod file_loader;
+mod interpreter;
+mod ir;
+mod parser;
+mod scanner;
 mod sema;
 mod source;
 

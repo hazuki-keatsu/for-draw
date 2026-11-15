@@ -1,7 +1,7 @@
 use crate::{diagnostics::DiagnosticBag, scanner::token::SpannedToken, source::Source};
 
-pub mod token;
 mod scanner_impl;
+pub mod token;
 use scanner_impl::Scanner;
 
 pub fn scan(source: &Source, diagnostics: &mut DiagnosticBag) -> Vec<SpannedToken> {

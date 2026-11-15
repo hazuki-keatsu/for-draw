@@ -102,7 +102,10 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
             let name = match std::str::from_utf8(&bytes[start..i]) {
                 Ok(name) => name,
                 Err(error) => {
-                    self.report_number_error(start, format!("Invalid UTF-8 in identifier: {error}"));
+                    self.report_number_error(
+                        start,
+                        format!("Invalid UTF-8 in identifier: {error}"),
+                    );
                     return SpannedToken {
                         tok: Token::Illegal,
                         start: Offset(start),

@@ -1,4 +1,4 @@
-pub struct Offset (pub usize);
+pub struct Offset(pub usize);
 
 pub struct Source {
     pub src: Vec<u8>,
@@ -15,7 +15,11 @@ impl Source {
                 .filter_map(|(i, &byte)| (byte == b'\n').then_some(i + 1)),
         );
 
-        Self { src, file_name, line_starts }
+        Self {
+            src,
+            file_name,
+            line_starts,
+        }
     }
 
     pub fn line_col(&self, offset: &Offset) -> (usize, usize) {

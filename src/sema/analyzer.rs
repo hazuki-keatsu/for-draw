@@ -1,8 +1,10 @@
 use crate::{
-    diagnostics::{DiagnosticBag, DiagnosticLevel, Module}, parser::ast::{
+    diagnostics::{DiagnosticBag, DiagnosticLevel, Module},
+    parser::ast::{
         BinaryOp, ConfigValue, Expression, ExpressionKind, Function, Program, Statement,
         StatementKind, UnaryOp,
-    }, source::Offset,
+    },
+    source::Offset,
 };
 
 pub enum EvaluationErrorKind {
@@ -48,7 +50,7 @@ pub fn analyze_program(program: Program, diagnostics: &mut DiagnosticBag) -> Pro
             }
         }
     }
-    
+
     Program { statements: stmts }
 }
 
