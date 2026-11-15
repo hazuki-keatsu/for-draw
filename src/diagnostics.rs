@@ -1,4 +1,5 @@
 use crate::source::{Offset, Source};
+use colored::Colorize;
 
 pub struct DiagnosticBag {
     diagnostics: Vec<Diagnostic>,
@@ -21,7 +22,7 @@ pub enum Module {
     // Driver
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum DiagnosticLevel {
     Error,
     Warning,
@@ -86,10 +87,20 @@ impl Diagnostic {
         let (start_offset, end_offset) = (&self.span.0, &self.span.1);
         let start = source.line_col(start_offset);
         let end = source.line_col(end_offset);
-        let mut output = format!(
-            "[{:?}] <{:?}> {}\n",
-            self.level, self.module, source.file_name,
-        );
+        let mut output = match self.level {
+            DiagnosticLevel::Error => format!(
+                "[{:?}] <{:?}> {}\n",
+                self.level, self.module, source.file_name,
+            )
+            .red()
+            .to_string(),
+            DiagnosticLevel::Warning => format!(
+                "[{:?}] <{:?}> {}\n",
+                self.level, self.module, source.file_name,
+            )
+            .yellow()
+            .to_string(),
+        };
 
         for line_index in start.0..=end.0 {
             let line = source.get_line(line_index);
@@ -107,16 +118,20 @@ impl Diagnostic {
             let marker_length = marker_end.saturating_sub(marker_start).max(1);
 
             output.push_str(&format!("{:>4} | {}\n", line_index + 1, expanded_line));
-            output.push_str(&format!(
-                "     | {}{}{}\n",
-                " ".repeat(marker_start),
-                "^".repeat(marker_length),
-                if line_index == start.0 {
-                    format!(" {}", self.message)
-                } else {
-                    String::new()
-                },
-            ));
+            output.push_str(
+                &format!(
+                    "     | {}{}{}\n\n",
+                    " ".repeat(marker_start),
+                    "^".repeat(marker_length),
+                    if line_index == start.0 {
+                        format!(" {}", self.message)
+                    } else {
+                        String::new()
+                    },
+                )
+                .blue()
+                .to_string(),
+            );
         }
 
         output
