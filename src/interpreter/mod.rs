@@ -1,7 +1,10 @@
 use crate::{diagnostics::DiagnosticBag, sema::ir::CheckedProgram};
 
 mod color_string;
+mod config;
+mod expression;
 mod interpreter_impl;
+mod point;
 
 pub type SVGString = String;
 
