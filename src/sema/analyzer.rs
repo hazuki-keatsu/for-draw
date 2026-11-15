@@ -42,7 +42,7 @@ pub fn analyze_program(program: Program, diagnostics: &mut DiagnosticBag) -> Pro
 
             Err(error) => {
                 diagnostics.add(
-                    error.start,
+                    (error.start, error.end),
                     Module::Semantic,
                     DiagnosticLevel::Error,
                     semantic_error_message(&error.kind),

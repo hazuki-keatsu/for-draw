@@ -22,15 +22,35 @@ impl Source {
         }
     }
 
+    /// 0-based index
     pub fn line_col(&self, offset: &Offset) -> (usize, usize) {
         let offset = offset.0.min(self.src.len());
         let line_index = self.line_starts.partition_point(|&start| start <= offset) - 1;
         let line_start = self.line_starts[line_index];
         let column = String::from_utf8_lossy(&self.src[line_start..offset])
             .chars()
-            .count()
-            + 1;
+            .count();
 
-        (line_index + 1, column)
+        (line_index, column)
+    }
+
+    /// 0-based index
+    pub fn get_line(&self, line_index: usize) -> String {
+        let start = self.line_starts[line_index];
+        let mut end = self
+            .line_starts
+            .get(line_index + 1)
+            .copied()
+            .unwrap_or(self.src.len());
+
+        // The next line starts after '\n'. Strip it and a preceding '\r' for CRLF.
+        if end > start && self.src[end - 1] == b'\n' {
+            end -= 1;
+            if end > start && self.src[end - 1] == b'\r' {
+                end -= 1;
+            }
+        }
+
+        String::from_utf8_lossy(&self.src[start..end]).into_owned()
     }
 }

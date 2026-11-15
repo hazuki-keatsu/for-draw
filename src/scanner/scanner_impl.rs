@@ -67,9 +67,9 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
         }
     }
 
-    fn report_number_error(&mut self, start: usize, message: String) {
+    fn report_number_error(&mut self, start: usize, end: usize, message: String) {
         self.diagnostics.add(
-            Offset(start),
+            (Offset(start), Offset(end)),
             Module::Scanner,
             DiagnosticLevel::Error,
             message,
@@ -77,9 +77,9 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
         self.skip_current_token();
     }
 
-    fn report_string_error(&mut self, start: usize, message: String) {
+    fn report_string_error(&mut self, start: usize, end: usize, message: String) {
         self.diagnostics.add(
-            Offset(start),
+            (Offset(start), Offset(end)),
             Module::Scanner,
             DiagnosticLevel::Error,
             message,
@@ -104,6 +104,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
                 Err(error) => {
                     self.report_number_error(
                         start,
+                        i,
                         format!("Invalid UTF-8 in identifier: {error}"),
                     );
                     return SpannedToken {
@@ -142,7 +143,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
                     "CONFIG" => Token::Config,
                     _ => {
                         self.diagnostics.add(
-                            Offset(start),
+                            (Offset(start), Offset(i)),
                             Module::Scanner,
                             DiagnosticLevel::Error,
                             format!("Unknown identifier: {name}"),
@@ -165,7 +166,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
             let text = match std::str::from_utf8(&bytes[start..i]) {
                 Ok(text) => text,
                 Err(error) => {
-                    self.report_number_error(start, format!("Invalid UTF-8 in number: {error}"));
+                    self.report_number_error(start, i, format!("Invalid UTF-8 in number: {error}"));
                     return SpannedToken {
                         tok: Token::Illegal,
                         start: Offset(start),
@@ -176,7 +177,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
             match text.parse() {
                 Ok(number) => Token::Number(number),
                 Err(error) => {
-                    self.report_number_error(start, format!("Invalid number: {error}"));
+                    self.report_number_error(start, i, format!("Invalid number: {error}"));
                     return SpannedToken {
                         tok: Token::Illegal,
                         start: Offset(start),
@@ -196,6 +197,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
                     Err(error) => {
                         self.report_string_error(
                             start,
+                            i,
                             format!("Invalid UTF-8 in string: {error}"),
                         );
                         return SpannedToken {
@@ -206,7 +208,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
                     }
                 }
             } else {
-                self.report_string_error(start, "Unterminated string".into());
+                self.report_string_error(start, i, "Unterminated string".into());
                 return SpannedToken {
                     tok: Token::Illegal,
                     start: Offset(start),
@@ -230,7 +232,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
                 b';' => Token::Semicolon,
                 byte => {
                     self.diagnostics.add(
-                        Offset(start),
+                        (Offset(start), Offset(i)),
                         Module::Scanner,
                         DiagnosticLevel::Error,
                         format!("Illegal byte: 0x{byte:02X}"),

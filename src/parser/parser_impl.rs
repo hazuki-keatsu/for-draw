@@ -65,10 +65,11 @@ impl<'t, 'd> Parser<'t, 'd> {
 
     // Error handle
     fn report_error(&mut self, message: impl Into<String>) {
-        let offset: Offset = Offset(self.current().start.0);
+        let start: Offset = Offset(self.current().start.0);
+        let end: Offset = Offset(self.current().end.0);
 
         self.diagnostics.add(
-            offset,
+            (start, end),
             Module::Parser,
             DiagnosticLevel::Error,
             message.into(),
