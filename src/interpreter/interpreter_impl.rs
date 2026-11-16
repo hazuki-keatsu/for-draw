@@ -4,7 +4,7 @@ use crate::{
         SVGString,
         color_string::ColorString,
         config::{ConfigTable, DEFAULT_MAX_STEP},
-        expression::execute_expression,
+        expression::{RuntimeIssue, RuntimeIssueKind, execute_expression, runtime_issue_message},
         point::Point,
     },
     parser::ast::{ConfigKey, Expression},
@@ -502,45 +502,5 @@ impl<'d> Interpreter<'d> {
 
         svg.push_str("</svg>\n");
         svg
-    }
-}
-
-pub enum RuntimeIssueKind {
-    DivisionByZero,
-    NonFiniteResult,
-    FunctionDomain,
-    PowerDomain,
-    LoopStepLimitExceeded,
-    InvalidCanvasSize,
-    NonFiniteCoordinate,
-    InvalidConfigValue,
-    ForDrawButZeroTime,
-}
-
-pub struct RuntimeIssue {
-    pub kind: RuntimeIssueKind,
-    pub start: Offset,
-    pub end: Offset,
-}
-
-fn runtime_issue_message(kind: &RuntimeIssueKind) -> String {
-    match kind {
-        RuntimeIssueKind::DivisionByZero => "Division by zero at runtime".into(),
-        RuntimeIssueKind::NonFiniteResult => {
-            "Runtime expression produced a non-finite result".into()
-        }
-        RuntimeIssueKind::FunctionDomain => "Function argument is outside its domain".into(),
-        RuntimeIssueKind::PowerDomain => {
-            "Power expression is outside the real-number domain".into()
-        }
-        RuntimeIssueKind::LoopStepLimitExceeded => "FOR loop step limit exceeded".into(),
-        RuntimeIssueKind::InvalidCanvasSize => "Canvas width and height must be positive".into(),
-        RuntimeIssueKind::NonFiniteCoordinate => {
-            "Coordinate transformation produced a non-finite value".into()
-        }
-        RuntimeIssueKind::InvalidConfigValue => {
-            "Invalid configuration value; using the default".into()
-        }
-        RuntimeIssueKind::ForDrawButZeroTime => "FOR loop but zero time".into(),
     }
 }

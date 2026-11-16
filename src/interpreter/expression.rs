@@ -1,8 +1,47 @@
 use crate::{
-    interpreter::interpreter_impl::{RuntimeIssue, RuntimeIssueKind},
     parser::ast::{BinaryOp, Expression, ExpressionKind, Function, UnaryOp},
     source::Offset,
 };
+
+pub enum RuntimeIssueKind {
+    DivisionByZero,
+    NonFiniteResult,
+    FunctionDomain,
+    PowerDomain,
+    LoopStepLimitExceeded,
+    InvalidCanvasSize,
+    NonFiniteCoordinate,
+    InvalidConfigValue,
+    ForDrawButZeroTime,
+}
+
+pub struct RuntimeIssue {
+    pub kind: RuntimeIssueKind,
+    pub start: Offset,
+    pub end: Offset,
+}
+
+pub fn runtime_issue_message(kind: &RuntimeIssueKind) -> String {
+    match kind {
+        RuntimeIssueKind::DivisionByZero => "Division by zero at runtime".into(),
+        RuntimeIssueKind::NonFiniteResult => {
+            "Runtime expression produced a non-finite result".into()
+        }
+        RuntimeIssueKind::FunctionDomain => "Function argument is outside its domain".into(),
+        RuntimeIssueKind::PowerDomain => {
+            "Power expression is outside the real-number domain".into()
+        }
+        RuntimeIssueKind::LoopStepLimitExceeded => "FOR loop step limit exceeded".into(),
+        RuntimeIssueKind::InvalidCanvasSize => "Canvas width and height must be positive".into(),
+        RuntimeIssueKind::NonFiniteCoordinate => {
+            "Coordinate transformation produced a non-finite value".into()
+        }
+        RuntimeIssueKind::InvalidConfigValue => {
+            "Invalid configuration value; using the default".into()
+        }
+        RuntimeIssueKind::ForDrawButZeroTime => "FOR loop but zero time".into(),
+    }
+}
 
 pub(super) fn execute_expression(t: f64, exp: &Expression) -> Result<f64, RuntimeIssue> {
     let start = Offset(exp.start.0);
