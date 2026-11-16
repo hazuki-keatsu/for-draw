@@ -1,3 +1,5 @@
+use colored::Colorize;
+
 use crate::{
     diagnostics::{DiagnosticBag, DiagnosticLevel, Module},
     parser::ast::{
@@ -28,7 +30,7 @@ impl<'t, 'd> Parser<'t, 'd> {
     fn current(&self) -> &SpannedToken {
         self.tokens
             .get(self.current)
-            .expect("[Internal] <Parser> Current out of the bound of tokens")
+            .expect(&"[Internal] <Parser> Current out of the bound of tokens".magenta())
     }
     /// Make the pointer to the [SpannedToken] go to the next one
     fn advance(&mut self) {

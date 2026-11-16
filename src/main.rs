@@ -7,6 +7,7 @@ mod sema;
 mod source;
 
 use clap::Parser;
+use colored::Colorize;
 use std::path::PathBuf;
 
 use crate::file_access::write_file;
@@ -52,9 +53,13 @@ fn main() {
         Ok(src) => src,
         Err(e) => {
             eprintln!(
-                "[Internal] <Driver> Fail to read {}: {}",
-                args.source.display(),
-                e
+                "{}",
+                format!(
+                    "[Internal] <Driver> Fail to read {}: {}",
+                    args.source.display(),
+                    e
+                )
+                .magenta()
             );
             std::process::exit(1);
         }
@@ -77,7 +82,10 @@ fn main() {
         match write_file(output, format!("{:#?}", tokens)) {
             Ok(()) => println!("Success to output tokens!"),
             Err(e) => {
-                println!("[Internal] <Driver> Fail to write in output file: {e}");
+                eprintln!(
+                    "{}",
+                    format!("[Internal] <Driver> Fail to write in output file: {e}").magenta()
+                );
                 std::process::exit(6)
             }
         }
@@ -103,7 +111,10 @@ fn main() {
         match write_file(output, format!("{:#?}", program)) {
             Ok(()) => println!("Success to output ast!"),
             Err(e) => {
-                println!("[Internal] <Driver> Fail to write in output file: {e}");
+                eprintln!(
+                    "{}",
+                    format!("[Internal] <Driver> Fail to write in output file: {e}").magenta()
+                );
                 std::process::exit(6)
             }
         }
@@ -129,7 +140,10 @@ fn main() {
         match write_file(output, format!("{:#?}", checked_program)) {
             Ok(()) => println!("Success to output ir!"),
             Err(e) => {
-                println!("[Internal] <Driver> Fail to write in output file: {e}");
+                eprintln!(
+                    "{}",
+                    format!("[Internal] <Driver> Fail to write in output file: {e}").magenta()
+                );
                 std::process::exit(6)
             }
         }
@@ -157,7 +171,10 @@ fn main() {
     match write_file(&output_file, output) {
         Ok(()) => println!("Success to compile!"),
         Err(e) => {
-            println!("[Internal] <Driver> Fail to write in output file: {e}");
+            eprintln!(
+                "{}",
+                format!("[Internal] <Driver> Fail to write in output file: {e}").magenta()
+            );
             std::process::exit(6)
         }
     }

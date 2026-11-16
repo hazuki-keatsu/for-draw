@@ -1,3 +1,5 @@
+use colored::Colorize;
+
 use crate::{
     diagnostics::{DiagnosticBag, DiagnosticLevel, Module},
     parser::ast::{
@@ -199,7 +201,7 @@ impl FoldedExpression {
         match self {
             Self::Constant { value, .. } => value.clone(),
             Self::Dynamic(_) => {
-                unreachable!("[Internal] <Semantic> constant_required expression must be constant")
+                unreachable!("{}", &"[Internal] <Semantic> constant_required expression must be constant".magenta())
             }
         }
     }
