@@ -3,3 +3,4 @@
 pptx
 /tests/target
 /tests/*.svg
+*.hidden*
