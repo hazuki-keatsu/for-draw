@@ -468,7 +468,7 @@ impl<'d> Interpreter<'d> {
         let number = |value: f64| format!("{:.*}", precision, value);
         let mut svg = String::new();
 
-        writeln!(
+        write!(
             svg,
             r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="{} {} {} {}">"#,
             number(x),
@@ -477,7 +477,7 @@ impl<'d> Interpreter<'d> {
             number(height),
         )
         .unwrap();
-        writeln!(
+        write!(
             svg,
             r#"  <rect x="{}" y="{}" width="{}" height="{}" fill="{}" />"#,
             number(x),
@@ -489,7 +489,7 @@ impl<'d> Interpreter<'d> {
         .unwrap();
 
         for point in &self.points {
-            writeln!(
+            write!(
                 svg,
                 r#"  <circle cx="{}" cy="{}" r="{}" fill="{}" />"#,
                 number(point.position.0),
