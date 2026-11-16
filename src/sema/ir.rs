@@ -3,16 +3,19 @@ use crate::{
     source::Offset,
 };
 
+#[derive(Debug)]
 pub struct CheckedProgram {
     pub statements: Vec<CheckedStatement>,
 }
 
+#[derive(Debug)]
 pub struct CheckedStatement {
     pub kind: CheckedStatementKind,
     pub start: Offset,
     pub end: Offset,
 }
 
+#[derive(Debug)]
 pub enum CheckedStatementKind {
     Origin {
         x: f64,
@@ -37,12 +40,14 @@ pub enum CheckedStatementKind {
         value: CheckedConfigValue,
     },
 }
+#[derive(Debug)]
 pub struct CheckedNumber {
     pub value: f64,
     pub start: Offset,
     pub end: Offset,
 }
 
+#[derive(Debug)]
 pub enum CheckedConfigValue {
     Constant(CheckedNumber),
     String(String),

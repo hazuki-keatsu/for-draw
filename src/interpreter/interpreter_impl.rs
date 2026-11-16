@@ -479,7 +479,7 @@ impl<'d> Interpreter<'d> {
         .unwrap();
         write!(
             svg,
-            r#"  <rect x="{}" y="{}" width="{}" height="{}" fill="{}" />"#,
+            r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" />"#,
             number(x),
             number(y),
             number(width),
@@ -491,7 +491,7 @@ impl<'d> Interpreter<'d> {
         for point in &self.points {
             write!(
                 svg,
-                r#"  <circle cx="{}" cy="{}" r="{}" fill="{}" />"#,
+                r#"<circle cx="{}" cy="{}" r="{}" fill="{}" />"#,
                 number(point.position.0),
                 number(point.position.1),
                 number(point.stroke as f64 / 2.0),

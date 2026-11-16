@@ -73,6 +73,7 @@ pub enum ConfigKey {
     Accuracy,
 }
 
+#[derive(Debug)]
 pub struct SpannedToken {
     pub tok: Token,
     pub start: Offset,

@@ -11,14 +11,39 @@ use std::path::PathBuf;
 
 use crate::file_access::write_file;
 
+#[derive(Clone, Copy)]
+enum DebugStage {
+    Tokens,
+    Ast,
+    Ir,
+}
+
 #[derive(Parser)]
 #[command(name = "For-Draw")]
 #[command(version, about = "The compiler for For-Draw language")]
 struct Args {
+    /// Dump the scanner's token stream and stop
+    #[arg(long, conflicts_with_all = ["ast", "ir"])]
+    tokens: bool,
+    /// Dump the parsed AST and stop
+    #[arg(long, conflicts_with_all = ["tokens", "ir"])]
+    ast: bool,
+    /// Dump the semantically checked IR and stop
+    #[arg(long, conflicts_with_all = ["tokens", "ast"])]
+    ir: bool,
     /// The path of source file
     source: PathBuf,
-    /// The path of output svg file
-    output: PathBuf,
+    /// The output path. Defaults to <source>.<ext> for the selected mode.
+    output: Option<PathBuf>,
+}
+
+impl Args {
+    fn debug_stage(&self) -> Option<DebugStage> {
+        self.tokens
+            .then_some(DebugStage::Tokens)
+            .or_else(|| self.ast.then_some(DebugStage::Ast))
+            .or_else(|| self.ir.then_some(DebugStage::Ir))
+    }
 }
 
 fn main() {
@@ -41,7 +66,22 @@ fn main() {
         eprintln!("{}", diagnostic.display(&source));
     }
     if diagnostics.has_error() {
-        std::process::exit(1);
+        std::process::exit(2);
+    }
+
+    if matches!(args.debug_stage(), Some(DebugStage::Tokens)) {
+        let output = match &args.output {
+            Some(path) => path,
+            None => &args.source.with_extension("tokens"),
+        };
+        match write_file(output, format!("{:#?}", tokens)) {
+            Ok(()) => println!("Success to output tokens!"),
+            Err(e) => {
+                println!("[Internal] <Driver> Fail to write in output file: {e}");
+                std::process::exit(6)
+            }
+        }
+        return;
     }
 
     diagnostics.clear();
@@ -52,7 +92,22 @@ fn main() {
         eprintln!("{}", diagnostic.display(&source));
     }
     if diagnostics.has_error() {
-        std::process::exit(2);
+        std::process::exit(3);
+    }
+
+    if matches!(args.debug_stage(), Some(DebugStage::Ast)) {
+        let output = match &args.output {
+            Some(path) => path,
+            None => &args.source.with_extension("ast"),
+        };
+        match write_file(output, format!("{:#?}", program)) {
+            Ok(()) => println!("Success to output ast!"),
+            Err(e) => {
+                println!("[Internal] <Driver> Fail to write in output file: {e}");
+                std::process::exit(6)
+            }
+        }
+        return;
     }
 
     diagnostics.clear();
@@ -63,7 +118,22 @@ fn main() {
         eprintln!("{}", diagnostic.display(&source));
     }
     if diagnostics.has_error() {
-        std::process::exit(3);
+        std::process::exit(4);
+    }
+
+    if matches!(args.debug_stage(), Some(DebugStage::Ir)) {
+        let output = match &args.output {
+            Some(path) => path,
+            None => &args.source.with_extension("ir"),
+        };
+        match write_file(output, format!("{:#?}", checked_program)) {
+            Ok(()) => println!("Success to output ir!"),
+            Err(e) => {
+                println!("[Internal] <Driver> Fail to write in output file: {e}");
+                std::process::exit(6)
+            }
+        }
+        return;
     }
 
     diagnostics.clear();
@@ -74,16 +144,21 @@ fn main() {
         eprintln!("{}", diagnostic.display(&source));
     }
     if diagnostics.has_error() {
-        std::process::exit(4);
+        std::process::exit(5);
     }
 
     diagnostics.clear();
 
-    match write_file(&args.output, output) {
+    let output_file = match args.output {
+        Some(path) => path,
+        None => args.source.with_extension("svg"),
+    };
+
+    match write_file(&output_file, output) {
         Ok(()) => println!("Success to compile!"),
         Err(e) => {
             println!("[Internal] <Driver> Fail to write in output file: {e}");
-            std::process::exit(5)
+            std::process::exit(6)
         }
     }
 }

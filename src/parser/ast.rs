@@ -1,15 +1,18 @@
 use crate::source::Offset;
 
+#[derive(Debug)]
 pub struct Program {
     pub statements: Vec<Statement>,
 }
 
+#[derive(Debug)]
 pub struct Statement {
     pub kind: StatementKind,
     pub start: Offset,
     pub end: Offset,
 }
 
+#[derive(Debug)]
 pub enum StatementKind {
     Origin {
         x: Expression,
@@ -35,12 +38,14 @@ pub enum StatementKind {
     },
 }
 
+#[derive(Debug)]
 pub struct Expression {
     pub kind: ExpressionKind,
     pub start: Offset,
     pub end: Offset,
 }
 
+#[derive(Debug)]
 pub enum ExpressionKind {
     Number(f64),
     Pi,
@@ -64,6 +69,7 @@ pub enum ExpressionKind {
     },
 }
 
+#[derive(Debug)]
 pub enum ConfigKey {
     MaxStep,
     CanvasPadding,
@@ -73,6 +79,7 @@ pub enum ConfigKey {
     Accuracy,
 }
 
+#[derive(Debug)]
 pub enum ConfigValue {
     Expression(Expression),
     String(String),
@@ -80,10 +87,12 @@ pub enum ConfigValue {
     Tuple4(Expression, Expression, Expression, Expression),
 }
 
+#[derive(Debug)]
 pub enum UnaryOp {
     Minus,
 }
 
+#[derive(Debug)]
 pub enum BinaryOp {
     Plus,
     Minus,
@@ -92,6 +101,7 @@ pub enum BinaryOp {
     Power,
 }
 
+#[derive(Debug)]
 pub enum Function {
     Sin,
     Cos,
