@@ -120,17 +120,16 @@ impl Diagnostic {
             output.push_str(&format!("{:>4} | {}\n", line_index + 1, expanded_line));
             output.push_str(
                 &format!(
-                    "     | {}{}{}\n\n",
-                    " ".repeat(marker_start),
-                    "^".repeat(marker_length),
+                    "     {} {}{}{}\n\n",
+                    "|",
+                    " ".repeat(marker_start).blue(),
+                    "^".repeat(marker_length).blue(),
                     if line_index == start.0 {
-                        format!(" {}", self.message)
+                        format!(" {}", self.message).blue().to_string()
                     } else {
                         String::new()
                     },
                 )
-                .blue()
-                .to_string(),
             );
         }
 

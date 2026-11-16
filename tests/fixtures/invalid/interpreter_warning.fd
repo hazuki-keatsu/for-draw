@@ -1,0 +1,37 @@
+// A FOR range whose direction never reaches the endpoint.
+FOR T FROM 1 TO 0 STEP 1 DRAW (T, T);
+FOR T FROM 0 TO 1 STEP -1 DRAW (T, T);
+
+// The configured iteration limit is reached.
+CONFIG __MAX_STEP IS 1;
+FOR T FROM 0 TO 2 STEP 1 DRAW (T, T);
+
+// Invalid __MAX_STEP values.
+CONFIG __MAX_STEP IS 0;
+CONFIG __MAX_STEP IS 1.5;
+CONFIG __MAX_STEP IS "one";
+
+// Invalid canvas padding: scalar, 2-tuple, and 4-tuple forms.
+CONFIG __CANVAS_PADDING IS 1.5;
+CONFIG __CANVAS_PADDING IS (1.5, 2);
+CONFIG __CANVAS_PADDING IS (1, 2, 3, 4.5);
+CONFIG __CANVAS_PADDING IS "padding";
+
+// Invalid fill values: malformed color and non-string expression.
+CONFIG __FILL IS "not-a-color";
+CONFIG __FILL IS 1;
+
+// Invalid stroke values: zero and non-integral constants.
+CONFIG __STROKE IS 0;
+CONFIG __STROKE IS 1.5;
+CONFIG __STROKE IS "stroke";
+
+// Invalid background values: malformed color and non-string expression.
+CONFIG __BACKGROUND IS "not-a-color";
+CONFIG __BACKGROUND IS 1;
+
+// Accuracy must be an integer in the range 0..=12.
+CONFIG __ACCURACY IS -1;
+CONFIG __ACCURACY IS 1.5;
+CONFIG __ACCURACY IS 13;
+CONFIG __ACCURACY IS "twelve";

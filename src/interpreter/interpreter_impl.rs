@@ -1,3 +1,5 @@
+use colored::Colorize;
+
 use crate::{
     diagnostics::{DiagnosticBag, DiagnosticLevel, Module},
     interpreter::{
@@ -21,6 +23,7 @@ pub struct Interpreter<'d> {
     origin: (f64, f64),
     rotate: f64,
     scale: (f64, f64),
+    latest_padding_config_position: Option<(Offset, Offset)>,
     // The buffer for output
     points: Vec<Point>,
 }
@@ -35,6 +38,7 @@ impl<'d> Interpreter<'d> {
             scale: (1.0, 1.0),
             points: vec![],
             config_stage: false,
+            latest_padding_config_position: None,
         }
     }
 
@@ -244,7 +248,8 @@ impl<'d> Interpreter<'d> {
             }
             ConfigKey::CanvasPadding => match value {
                 CheckedConfigValue::Constant(number) if is_integer(number.value) => {
-                    self.config.canvas_padding = [number.value; 4]
+                    self.config.canvas_padding = [number.value; 4];
+                    self.latest_padding_config_position = Some((start, end));
                 }
                 CheckedConfigValue::Constant(number) => {
                     self.report_runtime_issue(
@@ -273,6 +278,7 @@ impl<'d> Interpreter<'d> {
                         self.config.canvas_padding = ConfigTable::default().canvas_padding;
                     } else {
                         self.config.canvas_padding = [x.value, y.value, x.value, y.value];
+                        self.latest_padding_config_position = Some((start, end));
                     }
                 }
                 CheckedConfigValue::Tuple4(a, b, c, d) => {
@@ -291,6 +297,7 @@ impl<'d> Interpreter<'d> {
                         self.config.canvas_padding = ConfigTable::default().canvas_padding;
                     } else {
                         self.config.canvas_padding = [a.value, b.value, c.value, d.value];
+                        self.latest_padding_config_position = Some((start, end));
                     }
                 }
                 _ => {
@@ -453,11 +460,19 @@ impl<'d> Interpreter<'d> {
         let height = max_y - min_y + top + bottom;
 
         if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
+            let (start, end) = match self.latest_padding_config_position {
+                Some(value) => value,
+                None => unreachable!(
+                    "{}",
+                    &"[Internal] <Interpreter> Default CanvasPadding makes canvas invalid"
+                        .magenta()
+                ),
+            };
             self.report_runtime_issue(
                 RuntimeIssue {
                     kind: RuntimeIssueKind::InvalidCanvasSize,
-                    start: Offset(0),
-                    end: Offset(0),
+                    start,
+                    end,
                 },
                 DiagnosticLevel::Error,
             );

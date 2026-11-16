@@ -1,0 +1,24 @@
+// A valid statement keeps a known-good token stream at the start.
+ORIGIN IS (0, 0);
+
+// Unknown identifiers are not valid user-defined names.
+UNKNOWN_NAME IS (1, 1);
+
+// A keyword cannot be fused with another identifier.
+forT FROM 0 TO 1 STEP 1 DRAW (T, T);
+
+// These characters are not part of the language token set.
+ORIGIN IS (2 @ 0, 0);
+ORIGIN IS (3 $ 0, 0);
+
+// A second decimal point is an illegal character after the first number.
+FOR T FROM 0 TO 1.2.3 STEP 1 DRAW (T, T);
+
+// Non-ASCII bytes are illegal in source code.
+ORIGIN IS (0, 0); 中
+
+// Strings are only allowed by CONFIG and must end before the newline.
+CONFIG __FILL IS "#ffffff;
+
+// Scanning continues after the malformed string on the next line.
+SCALE IS (1, 1);

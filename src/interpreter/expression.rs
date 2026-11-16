@@ -32,7 +32,7 @@ pub fn runtime_issue_message(kind: &RuntimeIssueKind) -> String {
             "Power expression is outside the real-number domain".into()
         }
         RuntimeIssueKind::LoopStepLimitExceeded => "FOR loop step limit exceeded".into(),
-        RuntimeIssueKind::InvalidCanvasSize => "Canvas width and height must be positive".into(),
+        RuntimeIssueKind::InvalidCanvasSize => "The final canvas width and height must be positive".into(),
         RuntimeIssueKind::NonFiniteCoordinate => {
             "Coordinate transformation produced a non-finite value".into()
         }

@@ -102,6 +102,8 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
             let name = match std::str::from_utf8(&bytes[start..i]) {
                 Ok(name) => name,
                 Err(error) => {
+                    // Dead brach
+                    // Because is_ascii_alphabetic() makes non-UTF-8 can not reach here
                     self.report_number_error(
                         start,
                         i,
@@ -166,6 +168,8 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
             let text = match std::str::from_utf8(&bytes[start..i]) {
                 Ok(text) => text,
                 Err(error) => {
+                    // Dead brach
+                    // Because is_ascii_digit() makes non-UTF-8 can not reach here
                     self.report_number_error(start, i, format!("Invalid UTF-8 in number: {error}"));
                     return SpannedToken {
                         tok: Token::Illegal,
@@ -177,6 +181,9 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
             match text.parse() {
                 Ok(number) => Token::Number(number),
                 Err(error) => {
+                    // Dead branch
+                    // Overflow will not reach here.
+                    // And the scanner only accept "Num.Num", "Num.", "Num". All the forms ahead can be parsed by String.parse().
                     self.report_number_error(start, i, format!("Invalid number: {error}"));
                     return SpannedToken {
                         tok: Token::Illegal,
@@ -235,7 +242,7 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
                         (Offset(start), Offset(i)),
                         Module::Scanner,
                         DiagnosticLevel::Error,
-                        format!("Illegal byte: 0x{byte:02X}"),
+                        format!("Illegal character: {}", byte_to_char(byte)),
                     );
                     Token::Illegal
                 }
@@ -247,5 +254,13 @@ impl<'src, 'diagnostics> Scanner<'src, 'diagnostics> {
             start: Offset(start),
             end: Offset(i),
         }
+    }
+}
+
+fn byte_to_char(b: u8) -> String {
+    if b.is_ascii() {
+        String::from(b as char)
+    } else {
+        String::from(format!("0x{b:02X}"))
     }
 }

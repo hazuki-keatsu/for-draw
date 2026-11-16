@@ -1,0 +1,62 @@
+CONFIG __FILL IS "#f00";
+ORIGIN IS (0, 0);
+FOR T FROM 0 TO 1 STEP 1 DRAW (0, 0);
+
+// Add
+ORIGIN IS (2, 0);
+FOR T FROM 0 TO 1+1+1+1 STEP 2 DRAW (0, T);
+
+// Minus
+ORIGIN IS (4, 0);
+FOR T FROM 0 TO 10-4 STEP 2 DRAW (0, T);
+
+// Multiply
+ORIGIN IS (6, 0);
+FOR T FROM 0 TO 2*4 STEP 2 DRAW (0, T);
+
+// Divide
+ORIGIN IS (8, 0);
+FOR T FROM 0 TO 20/2 STEP 2 DRAW (0, T);
+
+// Decimal literals and unary operators.
+ORIGIN IS (10, 0);
+FOR T FROM -2.0 TO 2. STEP 1 DRAW (+T, -T);
+
+// Parentheses override the normal precedence.
+ORIGIN IS (12, 0);
+FOR T FROM 0 TO (2+3)*2 STEP 2 DRAW (0, T);
+
+// Multiplication and division bind more tightly than addition and subtraction.
+ORIGIN IS (14, 0);
+FOR T FROM 0 TO 2+3*4 STEP 1 DRAW (0, T);
+ORIGIN IS (16, 0);
+FOR T FROM 0 TO 20/2-3 STEP 1 DRAW (0, T);
+
+// Power binds more tightly than unary signs and is right associative.
+ORIGIN IS (18, 0);
+FOR T FROM 0 TO 2**3**2 STEP 2**3 DRAW (0, T/64);
+ORIGIN IS (20, 0);
+FOR T FROM 0 TO (-2)**2 STEP 1 DRAW (0, T);
+
+// Predefined constants and every predefined function.
+ORIGIN IS (22, 0);
+FOR T FROM 0 TO PI STEP PI/4 DRAW (SIN(T), COS(T));
+ORIGIN IS (24, 0);
+FOR T FROM 0 TO E STEP 1 DRAW (SQRT(T), EXP(-T));
+ORIGIN IS (26, 0);
+FOR T FROM 0 TO 1 STEP 1 DRAW (TAN(T/4), LN(T+1));
+
+// Function arguments may contain complete expressions and nested calls.
+ORIGIN IS (28, 0);
+FOR T FROM 0 TO 2 STEP 1 DRAW (SIN(T*T+PI/2), SQRT(EXP(T)-1));
+
+// T is dynamic in both DRAW coordinates and can be used in nested expressions.
+ORIGIN IS (30, 0);
+FOR T FROM -1 TO 1 STEP 0.5 DRAW (
+  (T+1)**2/2,
+  SIN(T*PI)+COS(T*PI/2)
+);
+
+// Case-insensitive keywords, constants, functions, and comments are valid.
+oRiGiN iS (32, 0);
+fOr t fRoM 0 tO 1 sTeP 0.5 dRaW (sIn(t*Pi), cOs(t*e)); -- valid mixed-case expression
