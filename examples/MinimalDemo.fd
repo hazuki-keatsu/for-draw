@@ -1,0 +1,22 @@
+-- Minimal feature showcase: state, configuration, expressions, and FOR DRAW.
+CONFIG __MAX_STEP IS 1024;
+CONFIG __CANVAS_PADDING IS (12, 16);
+CONFIG __FILL IS "#7dd3fc";
+CONFIG __STROKE IS 2;
+CONFIG __BACKGROUND IS "#020617";
+CONFIG __ACCURACY IS 3;
+
+ORIGIN IS (320, 240);
+SCALE IS (180, 140);
+ROT IS PI / 12;
+
+FOR T FROM -PI TO PI STEP PI / 512 DRAW (
+    (1 + 0.35 * COS(5 * T) + 0.05 * SQRT(1 + COS(5 * T) ** 2)
+        + 0.02 * EXP(COS(5 * T) / 10)
+        + 0.02 * LN(2 + COS(5 * T))
+        + 0.01 * TAN(COS(5 * T) / 10)) * COS(T),
+    (1 + 0.35 * COS(5 * T) + 0.05 * SQRT(1 + COS(5 * T) ** 2)
+        + 0.02 * EXP(COS(5 * T) / 10)
+        + 0.02 * LN(2 + COS(5 * T))
+        + 0.01 * TAN(COS(5 * T) / 10)) * SIN(T)
+);
